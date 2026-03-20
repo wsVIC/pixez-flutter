@@ -106,6 +106,22 @@ class _NetworkPageState extends State<NetworkPage> {
                     });
               }),
             ),
+            if (!userSetting.disableBypassSni)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: SwitchListTile(
+                  value: userSetting.backgroundDohWarmup,
+                  activeThumbColor: Theme.of(context).colorScheme.secondary,
+                  title: Text("Background DoH Warmup"),
+                  subtitle: Text(
+                    "Skip waiting on SplashPage and warm up DoH in the background. Before the warmup finishes, hard-coded fallback IPs are used.",
+                  ),
+                  onChanged: (value) async {
+                    await userSetting.setBackgroundDohWarmup(value);
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ),
             Visibility(
               visible: !userSetting.disableBypassSni,
               child: Padding(

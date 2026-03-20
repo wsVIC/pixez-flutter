@@ -85,6 +85,19 @@ class _NetworkPageState extends State<NetworkPage> {
         content: Column(
           children: [
             ListTile(
+              title: Text("Background DoH Warmup"),
+              subtitle: Text(
+                "Skip waiting on SplashPage and warm up DoH in the background. Before the warmup finishes, hard-coded fallback IPs are used.",
+              ),
+              trailing: ToggleSwitch(
+                checked: userSetting.backgroundDohWarmup,
+                onChanged: (value) async {
+                  await userSetting.setBackgroundDohWarmup(value == true);
+                  if (mounted) setState(() {});
+                },
+              ),
+            ),
+            ListTile(
               title: Text(
                 I18n.of(context).image_site,
                 style: TextStyle(color: FluentTheme.of(context).accentColor),

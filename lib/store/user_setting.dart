@@ -86,6 +86,7 @@ abstract class _UserSetting with Store {
       "illust_detail_save_skip_long_press";
   static const String DRAG_START_X_KEY = "drag_start_x";
   static const String AUTO_TAG_WHEN_STAR_KEY = "auto_tag_when_star";
+  static const String BACKGROUND_DOH_WARMUP_KEY = "background_doh_warmup";
 
   @observable
   double dragStartX = 0;
@@ -193,6 +194,7 @@ abstract class _UserSetting with Store {
   bool feedAIBadge = false;
   @observable
   bool autoTagWhenStar = false;
+  bool backgroundDohWarmup = false;
   static const String intialFormat = "{illust_id}_p{part}";
 
   @action
@@ -396,6 +398,7 @@ abstract class _UserSetting with Store {
     isTopMode = prefs.getBool(IS_TOPMODE_KEY) ?? false;
     languageNum = prefs.getInt(LANGUAGE_NUM_KEY) ?? 0;
     disableBypassSni = prefs.getBool('disable_bypass_sni') ?? false;
+    backgroundDohWarmup = prefs.getBool(BACKGROUND_DOH_WARMUP_KEY) ?? false;
     ApiClient.Accept_Language = languageList[languageNum];
     await PixivImage.generatePixivCache();
     await oAuthClient.createDioClient();
@@ -549,6 +552,11 @@ abstract class _UserSetting with Store {
   setDisableBypassSni(bool value) async {
     await prefs.setBool('disable_bypass_sni', value);
     disableBypassSni = value;
+  }
+
+  Future<void> setBackgroundDohWarmup(bool value) async {
+    await prefs.setBool(BACKGROUND_DOH_WARMUP_KEY, value);
+    backgroundDohWarmup = value;
   }
 
   @action
