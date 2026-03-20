@@ -30,15 +30,14 @@ class Hoster {
 
   static Dio httpClient = Dio(
     BaseOptions(
-      baseUrl: 'https://1.1.1.1',
+      baseUrl: 'https://doh.dns.sb',
+      connectTimeout: const Duration(seconds: 5),
+      receiveTimeout: const Duration(seconds: 5),
     ),
   );
   static r.RhttpCompatibleClient? compatibleClient;
 
   static Future<Dio> createDioClient() async {
-    if (compatibleClient == null) {
-      return httpClient;
-    }
     compatibleClient ??= await r.RhttpCompatibleClient.create(
         settings: userSetting.disableBypassSni
             ? null
@@ -51,15 +50,11 @@ class Hoster {
   }
 
   static Future<void> dnsQueryAll() async {
-    for (var key in [ImageHost, ImageSHost]) {
-      await dnsQuery(key);
-    }
+    await Future.wait([for (var key in [ImageHost, ImageSHost]) dnsQuery(key)]);
   }
 
   static Future<void> dnsQueryFetcher() async {
-    for (var key in [ImageHost, ImageSHost]) {
-      await dnsQuery(key);
-    }
+    await Future.wait([for (var key in [ImageHost, ImageSHost]) dnsQuery(key)]);
   }
 
   static Future<void> initMap() async {
@@ -78,15 +73,18 @@ class Hoster {
   static Future<void> dnsQuery(String name) async {
     try {
       await createDioClient();
+      httpClient.options.baseUrl = 'https://${doh()}';
       Response response = await httpClient.get('/dns-query',
           options: Options(
             headers: {
               'accept': 'application/dns-json',
             },
           ),
-          queryParameters: {'name': name});
-      OnezeroResponse model =
-          OnezeroResponse.fromJson(jsonDecode(response.data));
+          queryParameters: {'name': name, 'type': 'A'});
+      final data = response.data is String
+          ? jsonDecode(response.data)
+          : response.data;
+      OnezeroResponse model = OnezeroResponse.fromJson(data);
       final answer = model.answer.toList();
       answer.sort((l, r) => r.ttl.compareTo(l.ttl));
       final host = answer.first.data;

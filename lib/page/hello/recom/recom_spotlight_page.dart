@@ -80,9 +80,11 @@ class _RecomSpolightPageState extends State<RecomSpolightPage>
   }
 
   Future<void> fetchT() async {
-    await spotlightStore.fetch();
-    _lightingStore.fetch();
-    _recomUserStore.fetch();
+    await Future.wait([
+      spotlightStore.fetch(),
+      _lightingStore.fetch(),
+      _recomUserStore.fetch(),
+    ]);
   }
 
   @override

@@ -53,7 +53,7 @@ abstract class _SplashStoreBase with Store {
         host != ImageHost ||
         userSetting.pictureSource != ImageHost) return;
     try {
-      await Hoster.dnsQueryAll();
+      await Hoster.dnsQueryAll().timeout(const Duration(seconds: 2));
     } catch (e) {}
     this.host = Hoster.iPximgNet();
     helloWord = OK_TEXT;
